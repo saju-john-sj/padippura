@@ -1,0 +1,17 @@
+{
+  "name": "padippura",
+  "version": "1.0.0",
+  "description": "Sign-in and sign-up screens you can copy. One HTML file each, no libraries.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Saju John",
+  "scripts": {
+    "start": "npx --yes serve -l 4173 .",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "playwright": "^1.50.0"
+  }
+}

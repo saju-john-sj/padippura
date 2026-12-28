@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Kasavu</title>
+<style>
+  /* Kasavu: handloom white with a gold border, like a Kerala mundu. Has a Malayalam greeting. */
+  :root {
+    --cloth: #f6f1e4;
+    --cloth-2: #efe7d3;
+    --gold: #b98a2e;
+    --gold-2: #e0b85a;
+    --ink: #2b2216;
+    --muted: #6d604b;
+    --maroon: #7d2323;
+    --bad: #a3271f;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center; color: var(--ink);
+    font: 17px/1.6 "Iowan Old Style", "Palatino Linotype", Palatino, Charter, "Bitstream Charter", Georgia, "Noto Serif Malayalam", serif;
+    background-color: var(--cloth-2);
+    /* a faint woven texture */
+    background-image:
+      repeating-linear-gradient(0deg, rgba(120, 95, 50, .05) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(120, 95, 50, .05) 0 1px, transparent 1px 3px);
+  }
+  main { width: min(100% - 32px, 440px); padding: 40px 0; }
+  .cloth { background: var(--cloth); box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 18px 50px rgba(80, 60, 20, .16); }
+  .border {
+    height: 26px;
+    background:
+      linear-gradient(180deg,
+        transparent 0 4px, var(--gold) 4px 6px, transparent 6px 9px,
+        var(--gold) 9px 17px, transparent 17px 20px, var(--gold) 20px 22px, transparent 22px),
+      repeating-linear-gradient(90deg, var(--gold-2) 0 2px, var(--gold) 2px 4px);
+    background-blend-mode: normal;
+    -webkit-mask: linear-gradient(180deg, transparent 0 4px, #000 4px 6px, transparent 6px 9px, #000 9px 17px, transparent 17px 20px, #000 20px 22px, transparent 22px);
+            mask: linear-gradient(180deg, transparent 0 4px, #000 4px 6px, transparent 6px 9px, #000 9px 17px, transparent 17px 20px, #000 20px 22px, transparent 22px);
+  }
+  .border.bottom { transform: scaleY(-1); }
+  .auth { padding: 18px 36px 30px; }
+  .greet { margin: 0 0 4px; font-size: 22px; color: var(--maroon); font-family: "Noto Serif Malayalam", "Manjari", "Karumbi", serif; }
+  h1 { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 500; letter-spacing: -.01em; }
+  .lead { margin: 8px 0 26px; color: var(--muted); }
+  .field { margin-bottom: 18px; }
+  label { display: block; font-size: 15px; margin-bottom: 6px; }
+  .label-row { display: flex; justify-content: space-between; align-items: baseline; }
+  input[type="text"], input[type="email"], input[type="password"], input[data-password] {
+    width: 100%; font: inherit; color: var(--ink); padding: 11px 14px;
+    border: 1px solid #d8ccae; border-radius: 4px; background: #fffdf7;
+  }
+  input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(185, 138, 46, .25); }
+  input[aria-invalid="true"] { border-color: var(--bad); }
+  .password { position: relative; }
+  .password input { padding-right: 70px; }
+  .reveal { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font: inherit; font-size: 14px; color: var(--maroon); background: none; border: 0; padding: 8px 10px; cursor: pointer; }
+  .error { margin: 6px 0 0; font-size: 15px; color: var(--bad); }
+  .error:empty { display: none; }
+  .caps { margin: 6px 0 0; font-size: 15px; color: var(--maroon); }
+  .forgot, .link { color: var(--maroon); font-size: 15px; text-underline-offset: 3px; }
+  .link { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; }
+  .check { display: flex; gap: 10px; align-items: center; font-size: 16px; margin: 0 0 24px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--maroon); }
+  .primary {
+    width: 100%; font: inherit; font-size: 17px; color: #fffaf0; padding: 13px; cursor: pointer;
+    background: var(--maroon); border: 0; border-radius: 4px;
+    box-shadow: inset 0 0 0 2px var(--maroon), inset 0 0 0 3px var(--gold-2);
+  }
+  .primary:hover { background: #6a1b1b; }
+  .primary:disabled { opacity: .75; cursor: progress; }
+  .done { margin: 16px 0 0; padding: 10px; text-align: center; color: var(--maroon); border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); }
+  .switch { margin: 22px 0 0; text-align: center; color: var(--muted); font-size: 16px; }
+  :focus-visible { outline: 2px solid var(--maroon); outline-offset: 3px; }
+  input:focus-visible { outline: none; }
+  @media (max-width: 420px) { .auth { padding: 14px 20px 24px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="cloth">
+    <div class="border" aria-hidden="true"></div>
+    <div class="auth-wrap">
+      <form class="auth" data-auth data-mode="signin" action="#" method="post" aria-labelledby="auth-title">
+      <h1 id="auth-title" data-text-signin="Welcome back" data-text-signup="Join us">Welcome back</h1>
+      <p class="lead" data-text-signin="Sign in to continue." data-text-signup="Make an account in a minute.">Sign in to continue.</p>
+
+      <div class="field" data-only="signup" hidden>
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required data-empty="Enter your name." aria-describedby="name-error">
+        <p class="error" id="name-error"></p>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required data-empty="Enter your email address." aria-describedby="email-error">
+        <p class="error" id="email-error"></p>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="password">Password</label>
+          <a class="forgot" href="#" data-only="signin">Forgot password?</a>
+        </div>
+        <div class="password">
+          <input id="password" name="password" type="password" autocomplete="current-password" required data-new-password data-empty="Enter your password." aria-describedby="password-error password-caps">
+          <button type="button" class="reveal" data-reveal aria-controls="password" aria-pressed="false"><span data-reveal-label>Show</span><span class="sr"> password</span></button>
+        </div>
+        <p class="caps" id="password-caps" hidden>Caps Lock is on.</p>
+        <p class="error" id="password-error"></p>
+      </div>
+
+      <label class="check" data-only="signin">
+        <input type="checkbox" name="remember"> <span>Keep me signed in</span>
+      </label>
+
+      <button type="submit" class="primary" data-text-signin="Sign in" data-text-signup="Create account">Sign in</button>
+      <p class="done" data-done role="status" hidden data-text-signin="You’re signed in." data-text-signup="Your account is ready. Welcome."></p>
+
+      <p class="switch" data-only="signin">New here? <button type="button" class="link" data-mode-switch="signup">Join now</button></p>
+      <p class="switch" data-only="signup" hidden>Already have an account? <button type="button" class="link" data-mode-switch="signin">Sign in</button></p>
+    </form>
+    </div>
+    <div class="border bottom" aria-hidden="true"></div>
+  </div>
+</main>
+<script>
+  // A Malayalam greeting above the heading. Change or remove it to suit your app.
+  (function () {
+    var h = document.getElementById('auth-title');
+    var p = document.createElement('p');
+    p.className = 'greet'; p.lang = 'ml'; p.textContent = 'സ്വാഗതം';
+    h.parentNode.insertBefore(p, h);
+  })();
+</script>
+<script>
+/*
+  Form behaviour for this screen. No libraries.
+  Look for "Connect your server here" to send the details to your own sign-in.
+*/
+(function () {
+  var form = document.querySelector('[data-auth]');
+  if (!form) return;
+
+  var mode = form.getAttribute('data-mode') || 'signin';
+  var submit = form.querySelector('[type="submit"]');
+  var done = document.querySelector('[data-done]');
+
+  function setMode(next) {
+    mode = next;
+    form.setAttribute('data-mode', next);
+    document.querySelectorAll('[data-only]').forEach(function (el) {
+      var show = el.getAttribute('data-only') === next;
+      el.hidden = !show;
+      el.querySelectorAll('input').forEach(function (i) { i.disabled = !show; });
+    });
+    document.querySelectorAll('[data-text-signin]').forEach(function (el) {
+      el.textContent = el.getAttribute('data-text-' + next);
+    });
+    document.querySelectorAll('[data-mode-switch]').forEach(function (b) {
+      var on = b.getAttribute('data-mode-switch') === next;
+      if (b.getAttribute('role') === 'tab') b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var pw = form.querySelector('input[type="password"], input[data-password]');
+    if (pw) pw.setAttribute('autocomplete', next === 'signup' ? 'new-password' : 'current-password');
+    form.querySelectorAll('[aria-invalid]').forEach(clearError);
+  }
+
+  document.querySelectorAll('[data-mode-switch]').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      e.preventDefault();
+      setMode(b.getAttribute('data-mode-switch'));
+      var first = form.querySelector('input:not([disabled]):not([type="checkbox"])');
+      if (first && b.getAttribute('role') !== 'tab') first.focus();
+    });
+  });
+
+  // Show or hide a password
+  form.querySelectorAll('[data-reveal]').forEach(function (btn) {
+    var input = document.getElementById(btn.getAttribute('aria-controls'));
+    btn.addEventListener('click', function () {
+      var showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      input.setAttribute('data-password', '');
+      btn.setAttribute('aria-pressed', showing ? 'false' : 'true');
+      var label = btn.querySelector('[data-reveal-label]');
+      if (label) label.textContent = showing ? 'Show' : 'Hide';
+    });
+  });
+
+  // Caps Lock hint on password fields
+  form.querySelectorAll('input[type="password"]').forEach(function (input) {
+    var hint = document.getElementById(input.id + '-caps');
+    if (!hint) return;
+    function check(e) {
+      hint.hidden = !(e.getModifierState && e.getModifierState('CapsLock'));
+    }
+    input.addEventListener('keydown', check);
+    input.addEventListener('keyup', check);
+    input.addEventListener('blur', function () { hint.hidden = true; });
+  });
+
+  function errorBox(input) { return document.getElementById(input.id + '-error'); }
+
+  function clearError(input) {
+    input.removeAttribute('aria-invalid');
+    var box = errorBox(input);
+    if (box) box.textContent = '';
+  }
+
+  function check(input) {
+    var v = input.value.trim();
+    if (input.required && !v) {
+      return input.getAttribute('data-empty') || 'Fill this in to continue.';
+    }
+    if (input.type === 'email' && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+      return 'Enter an email address like name@example.com.';
+    }
+    if (input.hasAttribute('data-new-password') && mode === 'signup' && input.value.length < 8) {
+      return 'Use at least 8 characters.';
+    }
+    if (input.type === 'checkbox' && input.required && !input.checked) {
+      return input.getAttribute('data-empty') || 'Tick this box to continue.';
+    }
+    return '';
+  }
+
+  form.querySelectorAll('input').forEach(function (input) {
+    input.addEventListener('input', function () {
+      if (input.getAttribute('aria-invalid') === 'true' && !check(input)) clearError(input);
+    });
+  });
+
+  form.setAttribute('novalidate', '');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var firstBad = null;
+    form.querySelectorAll('input:not([disabled])').forEach(function (input) {
+      var msg = check(input);
+      var box = errorBox(input);
+      if (msg) {
+        input.setAttribute('aria-invalid', 'true');
+        if (box) box.textContent = msg;
+        if (!firstBad) firstBad = input;
+      } else {
+        clearError(input);
+      }
+    });
+    if (firstBad) { firstBad.focus(); return; }
+
+    var idle = submit.textContent;
+    submit.disabled = true;
+    submit.setAttribute('aria-busy', 'true');
+    submit.textContent = mode === 'signup' ? 'Creating account…' : 'Signing in…';
+
+    // Connect your server here: send new FormData(form) to your sign-in endpoint,
+    // then show the result. This demo waits a moment and shows the success message.
+    setTimeout(function () {
+      submit.disabled = false;
+      submit.removeAttribute('aria-busy');
+      submit.textContent = idle;
+      if (done) {
+        done.textContent = done.getAttribute('data-text-' + mode) || 'Done.';
+        done.hidden = false;
+      }
+      document.dispatchEvent(new CustomEvent('auth:done', { detail: { mode: mode } }));
+    }, 900);
+  });
+
+  setMode(mode);
+})();
+</script>
+</body>
+</html>

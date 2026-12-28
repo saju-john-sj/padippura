@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Night ride</title>
+<meta name="color-scheme" content="dark">
+<style>
+  /* Night ride: a ghat road at dusk, lane lines rushing toward you. Made for riders, travel and maps apps. */
+  :root {
+    --night: #170e1f;
+    --hill: #241433;
+    --glow: #ff7a3d;
+    --lamp: #ffe9b0;
+    --ink: #fbf1ea;
+    --muted: #c7b2c0;
+    --line: rgba(255, 220, 200, .18);
+    --bad: #ff9a8a;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body {
+    margin: 0; min-height: 100vh; overflow-x: hidden; color: var(--ink); background: var(--night);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; align-items: center; justify-content: flex-end;
+  }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+  main { position: relative; width: min(100% - 32px, 400px); margin: 48px max(16px, 8vw) 48px 16px; }
+  .auth {
+    padding: 32px; border-radius: 18px;
+    background: linear-gradient(160deg, rgba(40, 22, 52, .86), rgba(20, 11, 28, .9));
+    border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+    backdrop-filter: blur(6px);
+  }
+  .tach { display: flex; align-items: center; gap: 10px; color: var(--lamp); font-weight: 600; margin-bottom: 22px; }
+  h1 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -.015em; }
+  .lead { margin: 8px 0 24px; color: var(--muted); }
+  .field { margin-bottom: 16px; }
+  label { display: block; font-size: 14px; font-weight: 550; margin-bottom: 6px; }
+  .label-row { display: flex; justify-content: space-between; align-items: baseline; }
+  input[type="text"], input[type="email"], input[type="password"], input[data-password] {
+    width: 100%; font: inherit; color: var(--ink); padding: 12px 14px; border-radius: 10px;
+    border: 1px solid var(--line); background: rgba(0, 0, 0, .3);
+  }
+  input:focus { outline: none; border-color: var(--lamp); box-shadow: 0 0 0 3px rgba(255, 233, 176, .2); }
+  input[aria-invalid="true"] { border-color: var(--bad); }
+  .password { position: relative; }
+  .password input { padding-right: 52px; }
+  .reveal { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); color: var(--muted); background: none; border: 0; padding: 9px; border-radius: 8px; cursor: pointer; display: grid; }
+  .reveal[aria-pressed="true"] { color: var(--lamp); }
+  .error { margin: 6px 0 0; font-size: 14px; color: var(--bad); }
+  .error:empty { display: none; }
+  .caps { margin: 6px 0 0; font-size: 14px; color: var(--lamp); }
+  .forgot, .link { color: var(--lamp); font-size: 14px; text-decoration: none; }
+  .forgot:hover, .link:hover { text-decoration: underline; }
+  .link { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+  .check { display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 15px; margin: 4px 0 22px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--glow); }
+  .primary {
+    width: 100%; font: 700 16px/1 system-ui, sans-serif; color: #2b0f00; padding: 15px; border: 0; border-radius: 10px; cursor: pointer;
+    background: linear-gradient(90deg, var(--glow), #ffb25e);
+  }
+  .primary:hover { filter: brightness(1.06); }
+  .primary:disabled { opacity: .75; cursor: progress; }
+  .done { margin: 16px 0 0; padding: 12px; border-radius: 10px; background: rgba(255, 122, 61, .15); color: var(--lamp); text-align: center; }
+  .switch { margin: 20px 0 0; text-align: center; color: var(--muted); font-size: 15px; }
+  :focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }
+  input:focus-visible { outline: none; }
+  @media (max-width: 760px) { body { justify-content: center; } main { margin: 40px 16px; } }
+  @media (max-width: 420px) { .auth { padding: 24px 20px; } }
+</style>
+</head>
+<body>
+<canvas id="road" aria-hidden="true"></canvas>
+<main>
+  <div class="tach">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20a10 10 0 1 1 20 0"/><path d="M14 20l6-7"/><circle cx="14" cy="20" r="1.6" fill="currentColor"/></svg>
+    <span>Your app</span>
+  </div>
+  <form class="auth" data-auth data-mode="signin" action="#" method="post" aria-labelledby="auth-title">
+      <h1 id="auth-title" data-text-signin="Ready to ride?" data-text-signup="Start your first trip">Ready to ride?</h1>
+      <p class="lead" data-text-signin="Sign in to see your saved routes." data-text-signup="Make an account to save routes and rides.">Sign in to see your saved routes.</p>
+
+      <div class="field" data-only="signup" hidden>
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required data-empty="Enter your name." aria-describedby="name-error">
+        <p class="error" id="name-error"></p>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required data-empty="Enter your email address." aria-describedby="email-error">
+        <p class="error" id="email-error"></p>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="password">Password</label>
+          <a class="forgot" href="#" data-only="signin">Forgot password?</a>
+        </div>
+        <div class="password">
+          <input id="password" name="password" type="password" autocomplete="current-password" required data-new-password data-empty="Enter your password." aria-describedby="password-error password-caps">
+          <button type="button" class="reveal" data-reveal aria-controls="password" aria-pressed="false" aria-label="Show password"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+        <p class="caps" id="password-caps" hidden>Caps Lock is on.</p>
+        <p class="error" id="password-error"></p>
+      </div>
+
+      <label class="check" data-only="signin">
+        <input type="checkbox" name="remember"> <span>Keep me signed in</span>
+      </label>
+
+      <button type="submit" class="primary" data-text-signin="Sign in" data-text-signup="Create account">Sign in</button>
+      <p class="done" data-done role="status" hidden data-text-signin="You’re signed in. Ride safe." data-text-signup="Your account is ready."></p>
+
+      <p class="switch" data-only="signin">New here? <button type="button" class="link" data-mode-switch="signup">Create an account</button></p>
+      <p class="switch" data-only="signup" hidden>Already have an account? <button type="button" class="link" data-mode-switch="signin">Sign in</button></p>
+    </form>
+</main>
+<script>
+  // Hills, a road and lane lines that move toward you. Stays still for reduced motion.
+  (function () {
+    var c = document.getElementById('road'), x = c.getContext('2d');
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var w, h, dpr = Math.min(window.devicePixelRatio || 1, 2), t = 0;
+    function size() { w = c.width = innerWidth * dpr; h = c.height = innerHeight * dpr; }
+    function hills(y, amp, seed, color) {
+      x.fillStyle = color; x.beginPath(); x.moveTo(0, h);
+      for (var i = 0; i <= 40; i++) {
+        var px = i / 40 * w;
+        x.lineTo(px, y - Math.abs(Math.sin(i * .5 + seed) * amp + Math.sin(i * 1.7 + seed) * amp * .3));
+      }
+      x.lineTo(w, h); x.fill();
+    }
+    function draw() {
+      var hz = h * .58, vx = w * (innerWidth > 760 ? .32 : .5);
+      var sky = x.createLinearGradient(0, 0, 0, hz);
+      sky.addColorStop(0, '#170e1f'); sky.addColorStop(.7, '#3a1a3c'); sky.addColorStop(1, '#ff7a3d');
+      x.fillStyle = sky; x.fillRect(0, 0, w, hz);
+      hills(hz, h * .07, 1, '#3b1d3f');
+      hills(hz + 2, h * .04, 4, '#241433');
+      x.fillStyle = '#120a18'; x.fillRect(0, hz, w, h - hz);
+      // road
+      x.fillStyle = '#1e1424';
+      x.beginPath(); x.moveTo(vx - 2 * dpr, hz); x.lineTo(vx + 2 * dpr, hz); x.lineTo(vx + w * .55, h); x.lineTo(vx - w * .55, h); x.fill();
+      // edges
+      x.strokeStyle = 'rgba(255, 233, 176, .35)'; x.lineWidth = 2 * dpr;
+      x.beginPath(); x.moveTo(vx, hz); x.lineTo(vx - w * .5, h); x.moveTo(vx, hz); x.lineTo(vx + w * .5, h); x.stroke();
+      // centre dashes
+      x.fillStyle = '#ffe9b0';
+      for (var i = 0; i < 14; i++) {
+        var z = ((i + t) % 14) / 14, z2 = Math.min(1, z + .035);
+        var y1 = hz + (h - hz) * z * z, y2 = hz + (h - hz) * z2 * z2;
+        var hw1 = 1.5 * dpr + 7 * dpr * z * z, hw2 = 1.5 * dpr + 7 * dpr * z2 * z2;
+        x.globalAlpha = Math.min(1, z * 2);
+        x.beginPath(); x.moveTo(vx - hw1, y1); x.lineTo(vx + hw1, y1); x.lineTo(vx + hw2, y2); x.lineTo(vx - hw2, y2); x.fill();
+      }
+      x.globalAlpha = 1;
+      // headlight wash
+      var g = x.createRadialGradient(vx, h, 0, vx, h, h * .7);
+      g.addColorStop(0, 'rgba(255, 233, 176, .22)'); g.addColorStop(1, 'rgba(255, 233, 176, 0)');
+      x.fillStyle = g; x.fillRect(0, hz, w, h - hz);
+      if (!still) { t += .018; requestAnimationFrame(draw); }
+    }
+    addEventListener('resize', function () { size(); if (still) draw(); });
+    size(); draw();
+  })();
+</script>
+<script>
+/*
+  Form behaviour for this screen. No libraries.
+  Look for "Connect your server here" to send the details to your own sign-in.
+*/
+(function () {
+  var form = document.querySelector('[data-auth]');
+  if (!form) return;
+
+  var mode = form.getAttribute('data-mode') || 'signin';
+  var submit = form.querySelector('[type="submit"]');
+  var done = document.querySelector('[data-done]');
+
+  function setMode(next) {
+    mode = next;
+    form.setAttribute('data-mode', next);
+    document.querySelectorAll('[data-only]').forEach(function (el) {
+      var show = el.getAttribute('data-only') === next;
+      el.hidden = !show;
+      el.querySelectorAll('input').forEach(function (i) { i.disabled = !show; });
+    });
+    document.querySelectorAll('[data-text-signin]').forEach(function (el) {
+      el.textContent = el.getAttribute('data-text-' + next);
+    });
+    document.querySelectorAll('[data-mode-switch]').forEach(function (b) {
+      var on = b.getAttribute('data-mode-switch') === next;
+      if (b.getAttribute('role') === 'tab') b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var pw = form.querySelector('input[type="password"], input[data-password]');
+    if (pw) pw.setAttribute('autocomplete', next === 'signup' ? 'new-password' : 'current-password');
+    form.querySelectorAll('[aria-invalid]').forEach(clearError);
+  }
+
+  document.querySelectorAll('[data-mode-switch]').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      e.preventDefault();
+      setMode(b.getAttribute('data-mode-switch'));
+      var first = form.querySelector('input:not([disabled]):not([type="checkbox"])');
+      if (first && b.getAttribute('role') !== 'tab') first.focus();
+    });
+  });
+
+  // Show or hide a password
+  form.querySelectorAll('[data-reveal]').forEach(function (btn) {
+    var input = document.getElementById(btn.getAttribute('aria-controls'));
+    btn.addEventListener('click', function () {
+      var showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      input.setAttribute('data-password', '');
+      btn.setAttribute('aria-pressed', showing ? 'false' : 'true');
+      var label = btn.querySelector('[data-reveal-label]');
+      if (label) label.textContent = showing ? 'Show' : 'Hide';
+    });
+  });
+
+  // Caps Lock hint on password fields
+  form.querySelectorAll('input[type="password"]').forEach(function (input) {
+    var hint = document.getElementById(input.id + '-caps');
+    if (!hint) return;
+    function check(e) {
+      hint.hidden = !(e.getModifierState && e.getModifierState('CapsLock'));
+    }
+    input.addEventListener('keydown', check);
+    input.addEventListener('keyup', check);
+    input.addEventListener('blur', function () { hint.hidden = true; });
+  });
+
+  function errorBox(input) { return document.getElementById(input.id + '-error'); }
+
+  function clearError(input) {
+    input.removeAttribute('aria-invalid');
+    var box = errorBox(input);
+    if (box) box.textContent = '';
+  }
+
+  function check(input) {
+    var v = input.value.trim();
+    if (input.required && !v) {
+      return input.getAttribute('data-empty') || 'Fill this in to continue.';
+    }
+    if (input.type === 'email' && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+      return 'Enter an email address like name@example.com.';
+    }
+    if (input.hasAttribute('data-new-password') && mode === 'signup' && input.value.length < 8) {
+      return 'Use at least 8 characters.';
+    }
+    if (input.type === 'checkbox' && input.required && !input.checked) {
+      return input.getAttribute('data-empty') || 'Tick this box to continue.';
+    }
+    return '';
+  }
+
+  form.querySelectorAll('input').forEach(function (input) {
+    input.addEventListener('input', function () {
+      if (input.getAttribute('aria-invalid') === 'true' && !check(input)) clearError(input);
+    });
+  });
+
+  form.setAttribute('novalidate', '');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var firstBad = null;
+    form.querySelectorAll('input:not([disabled])').forEach(function (input) {
+      var msg = check(input);
+      var box = errorBox(input);
+      if (msg) {
+        input.setAttribute('aria-invalid', 'true');
+        if (box) box.textContent = msg;
+        if (!firstBad) firstBad = input;
+      } else {
+        clearError(input);
+      }
+    });
+    if (firstBad) { firstBad.focus(); return; }
+
+    var idle = submit.textContent;
+    submit.disabled = true;
+    submit.setAttribute('aria-busy', 'true');
+    submit.textContent = mode === 'signup' ? 'Creating account…' : 'Signing in…';
+
+    // Connect your server here: send new FormData(form) to your sign-in endpoint,
+    // then show the result. This demo waits a moment and shows the success message.
+    setTimeout(function () {
+      submit.disabled = false;
+      submit.removeAttribute('aria-busy');
+      submit.textContent = idle;
+      if (done) {
+        done.textContent = done.getAttribute('data-text-' + mode) || 'Done.';
+        done.hidden = false;
+      }
+      document.dispatchEvent(new CustomEvent('auth:done', { detail: { mode: mode } }));
+    }, 900);
+  });
+
+  setMode(mode);
+})();
+</script>
+</body>
+</html>

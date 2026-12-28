@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Padippura: sign-in screens you can copy</title>
+<meta name="description" content="Ten polished sign-in and sign-up screens. Each is one HTML file with no libraries. Copy one, change the words and colours, connect your server.">
+<meta property="og:title" content="Padippura">
+<meta property="og:description" content="Ten sign-in and sign-up screens. One HTML file each, no libraries.">
+<meta property="og:image" content="https://saju-john-sj.github.io/padippura/docs/gallery.jpg">
+<meta name="theme-color" content="#eef0eb">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#stage">Skip to the preview</a>
+<header class="top">
+  <h1 class="word">Padippura</h1>
+  <p class="intro">Sign-in and sign-up screens you can copy. There are <span id="count">10</span>, and each one is a single HTML file with no libraries. Change the words and colours, then connect your own server.</p>
+  <a class="gh" href="https://github.com/saju-john-sj/padippura">Source on GitHub</a>
+</header>
+
+<main class="gallery">
+  <section class="stage-wrap" aria-labelledby="screen-name">
+    <div class="stage" id="stage" data-view="desktop" tabindex="-1">
+      <div class="door">
+        <iframe id="frame" src="screens/orbit.html" title="Orbit screen, live preview"></iframe>
+      </div>
+    </div>
+    <div class="bar">
+      <div class="what">
+        <h2 id="screen-name">Orbit</h2>
+        <p id="screen-note">A card floating above a planet at night, with twinkling stars.</p>
+      </div>
+      <div class="actions">
+        <div class="seg" role="group" aria-label="Preview width">
+          <button type="button" data-width="desktop" aria-pressed="true">Desktop</button>
+          <button type="button" data-width="phone" aria-pressed="false">Phone</button>
+        </div>
+        <button type="button" class="btn main" id="copy">Copy HTML</button>
+        <a class="btn" id="download" href="screens/orbit.html" download="orbit.html">Download</a>
+        <a class="btn" id="open" href="screens/orbit.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+    </div>
+  </section>
+
+  <nav class="picker" aria-label="Screens">
+    <ul id="list"></ul>
+  </nav>
+</main>
+
+<section class="how" aria-labelledby="how-title">
+  <h2 id="how-title">Using a screen</h2>
+  <ol>
+    <li><b>Copy it.</b> Pick a screen, press Copy HTML and paste it into a new file, or download it.</li>
+    <li><b>Make it yours.</b> Colours sit in CSS variables at the top. Change the app name and the words in the form.</li>
+    <li><b>Connect your server.</b> Search the file for “Connect your server here” and send the form to your own sign-in.</li>
+  </ol>
+  <h2>Every screen comes with</h2>
+  <ul class="has">
+    <li>Real labels, and error messages that say how to fix the problem</li>
+    <li>Show and hide for passwords, and a Caps Lock warning</li>
+    <li>The right autocomplete hints, so password managers fill them in</li>
+    <li>Full keyboard use with a visible focus ring</li>
+    <li>Calm, still backgrounds for people who turn off motion</li>
+    <li>Layouts that fit a phone</li>
+  </ul>
+</section>
+
+<footer class="foot">
+  <p>Made in Kerala by Saju John. Free to use under the MIT licence.</p>
+  <p class="name-note">A padippura is the gatehouse at the front of a traditional Kerala home: the place you pass through before you come in.</p>
+</footer>
+
+<p class="toast" id="toast" role="status" hidden></p>
+<script src="assets/site.js" type="module"></script>
+</body>
+</html>
